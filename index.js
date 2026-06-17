@@ -16,6 +16,17 @@ const normalizeText = (text) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
+  const guardarPaises = (paises) => {
+  try {
+    fs.writeFileSync(
+      './paises.json',
+      JSON.stringify(paises, null, 2)
+    );
+  } catch (error) {
+    throw new Error('Error guardando el archivo JSON');
+  }
+};
+
 // GET /paises
 // GET /paises?idioma=italiano
 server.get('/paises', (req, res) => {
@@ -78,11 +89,8 @@ server.post('/paises', (req, res) => {
   };
 
   data.push(nuevoPais);
-// para guardar el nuevo país en el archivo JSON
-  fs.writeFileSync(
-    './paises.json',
-    JSON.stringify(data, null, 2)
-  );
+
+  guardarPaises(data);
 
   res.status(201).json({
     message: 'País creado correctamente',
@@ -107,13 +115,10 @@ server.delete('/paises/:nombre', (req, res) => {
 
   const paisEliminado = data[paisIndex];
 
+  guardarPaises(data);
+
   data.splice(paisIndex, 1);
 
-  // para guardar el cambio en el archivo JSON
-  fs.writeFileSync(
-    './paises.json',
-    JSON.stringify(data, null, 2)
-  );
 
   res.json({
     message: 'País eliminado correctamente',
